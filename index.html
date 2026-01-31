@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GUINEVERE</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Exo+2:wght@200;300;400;500;600&family=Orbitron:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --primary: #4aeaff;
+            --primary-dim: rgba(74, 234, 255, 0.3);
+            --secondary: #a78bfa;
+            --glass: rgba(15, 25, 40, 0.5);
+            --glass-border: rgba(74, 234, 255, 0.15);
+            --glass-glow: rgba(74, 234, 255, 0.1);
+            --bg-dark: #06080c;
+            --text: #e0f7ff;
+            --text-dim: rgba(224, 247, 255, 0.6);
+            --font-display: 'Orbitron', sans-serif;
+            --font-body: 'Exo 2', sans-serif;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: var(--bg-dark);
+            color: var(--text);
+            font-family: var(--font-body);
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* --- ANIMATED BACKGROUND --- */
+        .bg-layer {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            background:
+                radial-gradient(ellipse at 30% 20%, rgba(74, 234, 255, 0.05), transparent 50%),
+                radial-gradient(ellipse at 70% 80%, rgba(167, 139, 250, 0.04), transparent 50%),
+                linear-gradient(180deg, #06080c 0%, #0a1018 100%);
+        }
+
+        /* Subtle animated noise */
+        .noise-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 1;
+            opacity: 0.03;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+            pointer-events: none;
+        }
+
+        /* --- MAIN LAYOUT --- */
+        .ui-container {
+            position: relative;
+            z-index: 10;
+            width: 95vw;
+            height: 92vh;
+            display: grid;
+            grid-template-columns: 320px 1fr 320px;
+            grid-template-rows: 70px 1fr 80px;
+            gap: 20px;
+        }
+
+        /* --- GLASS PANEL BASE --- */
+        .glass-panel {
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            box-shadow:
+                0 8px 32px rgba(0, 0, 0, 0.4),
+                inset 0 0 0 1px rgba(255, 255, 255, 0.03);
+            position: relative;
+            overflow: hidden;
+            transition: box-shadow 0.4s ease, border-color 0.4s ease;
+        }
+
+        .glass-panel::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.03) 0%, transparent 50%);
+            pointer-events: none;
+        }
+
+        .glass-panel:hover {
+            border-color: rgba(74, 234, 255, 0.3);
+            box-shadow:
+                0 8px 32px rgba(0, 0, 0, 0.4),
+                0 0 20px var(--glass-glow),
+                inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+        }
+
+        /* --- HEADER --- */
+        .header {
+            grid-column: 1 / -1;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 30px;
+            background: transparent;
+        }
+
+        .logo {
+            font-family: var(--font-display);
+            font-size: 1.8rem;
+            font-weight: 500;
+            letter-spacing: 6px;
+            color: var(--primary);
+            text-shadow: 0 0 20px var(--primary-dim);
+        }
+
+        .clock {
+            font-family: var(--font-display);
+            font-size: 1.4rem;
+            font-weight: 300;
+            color: var(--text-dim);
+            letter-spacing: 3px;
+        }
+
+        /* --- LEFT PANEL: SYSTEM METRICS --- */
+        .metrics-panel {
+            grid-row: 2;
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+            gap: 20px;
+        }
+
+        .panel-title {
+            font-family: var(--font-display);
+            font-size: 0.75rem;
+            letter-spacing: 3px;
+            color: var(--primary);
+            opacity: 0.8;
+            margin-bottom: 5px;
+        }
+
+        .metric-card {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 12px;
+            padding: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.03);
+        }
+
+        .metric-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .metric-label {
+            font-size: 0.85rem;
+            color: var(--text-dim);
+            font-weight: 300;
+        }
+
+        .metric-value {
+            font-family: var(--font-display);
+            font-size: 1.1rem;
+            color: var(--text);
+        }
+
+        .progress-bar {
+            height: 4px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            border-radius: 2px;
+            width: 0%;
+            transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 0 10px var(--primary-dim);
+        }
+
+        /* --- CENTER: AI CORE ORB --- */
+        .core-stage {
+            grid-column: 2;
+            grid-row: 2;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        .orb-container {
+            width: 280px;
+            height: 280px;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Orbiting Rings */
+        .orbit-ring {
+            position: absolute;
+            border-radius: 50%;
+            border: 1px solid;
+            opacity: 0.4;
+        }
+
+        .ring-1 {
+            width: 100%;
+            height: 100%;
+            border-color: var(--primary);
+            animation: orbit-1 12s linear infinite;
+        }
+
+        .ring-2 {
+            width: 85%;
+            height: 85%;
+            border-color: var(--secondary);
+            animation: orbit-2 8s linear infinite reverse;
+        }
+
+        .ring-3 {
+            width: 70%;
+            height: 70%;
+            border-color: rgba(255, 255, 255, 0.2);
+            border-style: dashed;
+            animation: orbit-1 20s linear infinite;
+        }
+
+        /* Core Sphere */
+        .core-sphere {
+            width: 120px;
+            height: 120px;
+            background: radial-gradient(circle at 35% 35%,
+                    rgba(255, 255, 255, 0.9),
+                    var(--primary) 40%,
+                    rgba(74, 234, 255, 0.4) 70%,
+                    transparent);
+            border-radius: 50%;
+            box-shadow:
+                0 0 60px var(--primary-dim),
+                0 0 120px rgba(74, 234, 255, 0.15),
+                inset 0 0 30px rgba(255, 255, 255, 0.2);
+            animation: breathe 4s ease-in-out infinite;
+            transition: all 0.3s ease;
+            z-index: 5;
+        }
+
+        /* States */
+        .orb-container.listening .core-sphere {
+            box-shadow:
+                0 0 80px rgba(74, 234, 255, 0.5),
+                0 0 150px rgba(74, 234, 255, 0.3);
+            animation: breathe-fast 1.5s ease-in-out infinite;
+        }
+
+        .orb-container.processing .core-sphere {
+            background: radial-gradient(circle at 35% 35%,
+                    rgba(255, 255, 255, 0.9),
+                    var(--secondary) 40%,
+                    rgba(167, 139, 250, 0.4) 70%,
+                    transparent);
+            box-shadow:
+                0 0 60px rgba(167, 139, 250, 0.4),
+                0 0 120px rgba(167, 139, 250, 0.2);
+        }
+
+        .orb-container.speaking .core-sphere {
+            animation: pulse-speak 0.3s ease-in-out infinite alternate;
+        }
+
+        .status-text {
+            margin-top: 40px;
+            font-family: var(--font-display);
+            font-size: 0.9rem;
+            letter-spacing: 4px;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            transition: color 0.3s;
+        }
+
+        .orb-container.listening+.status-text {
+            color: var(--primary);
+        }
+
+        .orb-container.processing+.status-text {
+            color: var(--secondary);
+        }
+
+        /* --- WAVEFORM VISUALIZER --- */
+        .waveform-container {
+            width: 100%;
+            max-width: 400px;
+            height: 60px;
+            margin-top: 30px;
+            position: relative;
+        }
+
+        .waveform-canvas {
+            width: 100%;
+            height: 100%;
+            border-radius: 8px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--glass-border);
+        }
+
+        .waveform-label {
+            position: absolute;
+            top: -18px;
+            left: 0;
+            font-size: 0.65rem;
+            letter-spacing: 2px;
+            color: var(--text-dim);
+            text-transform: uppercase;
+        }
+
+        /* --- RIGHT PANEL: TERMINAL --- */
+        .terminal-panel {
+            grid-row: 2;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .terminal-header {
+            padding: 15px 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .terminal-body {
+            flex: 1;
+            padding: 15px;
+            overflow-y: auto;
+            font-size: 0.85rem;
+            line-height: 1.6;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .log-entry {
+            padding: 8px 12px;
+            border-radius: 8px;
+            animation: fadeSlideIn 0.3s ease;
+        }
+
+        .log-entry.system {
+            background: rgba(74, 234, 255, 0.05);
+            border-left: 2px solid var(--primary);
+            color: var(--text-dim);
+        }
+
+        .log-entry.user {
+            background: rgba(167, 139, 250, 0.08);
+            border-left: 2px solid var(--secondary);
+            color: var(--text);
+            align-self: flex-end;
+            text-align: right;
+            border-left: none;
+            border-right: 2px solid var(--secondary);
+        }
+
+        .log-entry.ai {
+            background: rgba(74, 234, 255, 0.08);
+            border-left: 2px solid var(--primary);
+        }
+
+        /* --- BOTTOM: INPUT BAR --- */
+        .input-bar {
+            grid-column: 1 / -1;
+            display: flex;
+            gap: 15px;
+            padding: 0 30px;
+        }
+
+        .command-input {
+            flex: 1;
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            padding: 0 25px;
+            font-family: var(--font-body);
+            font-size: 1rem;
+            color: var(--text);
+            outline: none;
+            backdrop-filter: blur(20px);
+            transition: all 0.3s ease;
+        }
+
+        .command-input::placeholder {
+            color: var(--text-dim);
+            font-weight: 300;
+        }
+
+        .command-input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 20px var(--glass-glow);
+        }
+
+        .stop-button {
+            width: 80px;
+            background: rgba(255, 80, 80, 0.1);
+            border: 1px solid rgba(255, 80, 80, 0.3);
+            border-radius: 12px;
+            color: #ff6b6b;
+            font-family: var(--font-display);
+            font-size: 0.8rem;
+            letter-spacing: 2px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .stop-button:hover {
+            background: rgba(255, 80, 80, 0.2);
+            border-color: rgba(255, 80, 80, 0.5);
+            box-shadow: 0 0 15px rgba(255, 80, 80, 0.2);
+        }
+
+        /* --- ANIMATIONS --- */
+        @keyframes orbit-1 {
+            from {
+                transform: rotate(0deg);
+            }
+
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        @keyframes orbit-2 {
+            from {
+                transform: rotate(0deg) rotateX(60deg);
+            }
+
+            to {
+                transform: rotate(360deg) rotateX(60deg);
+            }
+        }
+
+        @keyframes breathe {
+
+            0%,
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+
+            50% {
+                transform: scale(1.05);
+                opacity: 0.9;
+            }
+        }
+
+        @keyframes breathe-fast {
+
+            0%,
+            100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.1);
+            }
+        }
+
+        @keyframes pulse-speak {
+            0% {
+                transform: scale(1);
+            }
+
+            100% {
+                transform: scale(1.08);
+            }
+        }
+
+        @keyframes fadeSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* --- SCROLLBAR --- */
+        ::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary-dim);
+            border-radius: 2px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="bg-layer"></div>
+    <div class="noise-overlay"></div>
+
+    <div class="ui-container">
+
+        <!-- HEADER -->
+        <header class="header">
+            <div class="logo">GUINEVERE</div>
+            <div class="clock" id="clock">00:00:00</div>
+        </header>
+
+        <!-- LEFT: METRICS -->
+        <aside class="glass-panel metrics-panel">
+            <div class="panel-title">SYSTEM DIAGNOSTICS</div>
+
+            <div class="metric-card">
+                <div class="metric-header">
+                    <span class="metric-label">CPU Usage</span>
+                    <span class="metric-value" id="cpu-val">0%</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="cpu-bar"></div>
+                </div>
+            </div>
+
+            <div class="metric-card">
+                <div class="metric-header">
+                    <span class="metric-label">Memory</span>
+                    <span class="metric-value" id="ram-val">0 / 0 GB</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="ram-bar"></div>
+                </div>
+            </div>
+
+            <div class="metric-card">
+                <div class="metric-header">
+                    <span class="metric-label">Network</span>
+                    <span class="metric-value" style="color: #4aeaff;">Connected</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: 100%; background: var(--primary);"></div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- CENTER: AI CORE -->
+        <main class="core-stage">
+            <div class="orb-container" id="orb">
+                <div class="orbit-ring ring-1"></div>
+                <div class="orbit-ring ring-2"></div>
+                <div class="orbit-ring ring-3"></div>
+                <div class="core-sphere"></div>
+            </div>
+            <div class="status-text" id="status">IDLE</div>
+
+            <!-- WAVEFORM -->
+            <div class="waveform-container">
+                <span class="waveform-label">Audio Signal</span>
+                <canvas class="waveform-canvas" id="waveform"></canvas>
+            </div>
+        </main>
+
+        <!-- RIGHT: TERMINAL -->
+        <aside class="glass-panel terminal-panel">
+            <div class="terminal-header">
+                <div class="panel-title">TERMINAL</div>
+            </div>
+            <div class="terminal-body" id="log">
+                <div class="log-entry system">System initialized.</div>
+                <div class="log-entry system">Awaiting input...</div>
+            </div>
+        </aside>
+
+        <!-- BOTTOM: INPUT -->
+        <div class="input-bar">
+            <input type="text" class="command-input" id="cmd-input" placeholder="Enter command..." autocomplete="off">
+            <button class="stop-button" id="stop-btn">STOP</button>
+        </div>
+
+    </div>
+
+    <script>
+        // Clock
+        setInterval(() => {
+            const now = new Date();
+            document.getElementById('clock').innerText = now.toLocaleTimeString('en-US', { hour12: false });
+        }, 1000);
+
+        // Main System
+        class GuinevereSystem {
+            constructor() {
+                this.ws = null;
+                this.logEl = document.getElementById('log');
+                this.input = document.getElementById('cmd-input');
+                this.statusEl = document.getElementById('status');
+                this.orb = document.getElementById('orb');
+
+                this.audioCtx = null;
+                this.isRecording = false;
+                this.chunks = [];
+                this.currentAudio = null;
+
+                this.connect();
+
+                // Event Listeners
+                this.input.addEventListener('keypress', e => { if (e.key === 'Enter') this.send(); });
+                this.input.addEventListener('focus', () => this.setStatus('listening'));
+                this.input.addEventListener('blur', () => { if (!this.isRecording) this.setStatus('idle'); });
+
+                document.getElementById('stop-btn').addEventListener('click', () => this.interrupt());
+
+                // Push-to-Talk (Space)
+                window.addEventListener('keydown', e => {
+                    if (e.code === 'Space' && !e.repeat && document.activeElement !== this.input) {
+                        e.preventDefault();
+                        this.startStream();
+                    }
+                });
+                window.addEventListener('keyup', e => {
+                    if (e.code === 'Space') this.stopStream();
+                });
+            }
+
+            log(text, type = 'system') {
+                const entry = document.createElement('div');
+                entry.className = `log-entry ${type}`;
+                entry.textContent = text;
+                this.logEl.appendChild(entry);
+                this.logEl.scrollTop = this.logEl.scrollHeight;
+            }
+
+            setStatus(state) {
+                this.statusEl.textContent = state.toUpperCase();
+                this.orb.className = 'orb-container ' + state;
+            }
+
+            interrupt() {
+                let didStop = false;
+
+                // Stop audio if playing
+                if (this.currentAudio) {
+                    this.currentAudio.pause();
+                    this.currentAudio = null;
+                    didStop = true;
+                }
+
+                // Stop recording if active
+                if (this.isRecording) {
+                    this.isRecording = false;
+                    didStop = true;
+                }
+
+                // Only log and send stop signal if something was actually stopped
+                if (didStop) {
+                    if (this.ws) this.ws.send(JSON.stringify({ type: 'stop' }));
+                    this.log('Stopped.', 'system');
+                }
+
+                // Return to idle
+                this.setStatus('idle');
+            }
+
+            connect() {
+                this.ws = new WebSocket('ws://127.0.0.1:8765');
+                this.ws.onopen = () => { this.log('Connected to Guinevere.'); this.setStatus('idle'); };
+                this.ws.onclose = () => { this.setStatus('offline'); setTimeout(() => this.connect(), 3000); };
+                this.ws.onmessage = e => this.handle(JSON.parse(e.data));
+            }
+
+            handle(data) {
+                switch (data.type) {
+                    case 'stats':
+                        document.getElementById('cpu-val').textContent = `${data.cpu}%`;
+                        document.getElementById('cpu-bar').style.width = `${data.cpu}%`;
+                        document.getElementById('ram-val').textContent = `${data.ram_used} / ${data.ram_total} GB`;
+                        document.getElementById('ram-bar').style.width = `${data.ram_percent}%`;
+                        break;
+                    case 'transcript': this.log(data.text, 'user'); break;
+                    case 'response': this.log(data.text, 'ai'); break;
+                    case 'audio': this.play(data.audio); break;
+                    case 'status': this.setStatus(data.state); break;
+                    case 'stopAudio': this.interrupt(); break;
+                }
+            }
+
+            send() {
+                const val = this.input.value.trim();
+                if (!val) return;
+                this.log(val, 'user');
+                if (this.ws) this.ws.send(JSON.stringify({ type: 'text', data: val }));
+                this.input.value = '';
+                this.setStatus('processing');
+            }
+
+            // Audio Engine
+            async initAudio() {
+                if (this.audioCtx) return;
+                this.audioCtx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 16000 });
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, sampleRate: 16000 } });
+                const src = this.audioCtx.createMediaStreamSource(stream);
+                const proc = this.audioCtx.createScriptProcessor(4096, 1, 1);
+                proc.onaudioprocess = e => { if (this.isRecording) this.chunks.push(new Float32Array(e.inputBuffer.getChannelData(0))); };
+                src.connect(proc);
+                proc.connect(this.audioCtx.destination);
+
+                // Setup Waveform Analyzer
+                this.analyser = this.audioCtx.createAnalyser();
+                this.analyser.fftSize = 256;
+                src.connect(this.analyser);
+                this.waveformData = new Uint8Array(this.analyser.frequencyBinCount);
+                this.initWaveform();
+            }
+
+            initWaveform() {
+                const canvas = document.getElementById('waveform');
+                const ctx = canvas.getContext('2d');
+                canvas.width = canvas.offsetWidth * 2;
+                canvas.height = canvas.offsetHeight * 2;
+
+                const draw = () => {
+                    requestAnimationFrame(draw);
+
+                    const w = canvas.width;
+                    const h = canvas.height;
+                    ctx.clearRect(0, 0, w, h);
+
+                    // Get data
+                    if (this.analyser) {
+                        this.analyser.getByteFrequencyData(this.waveformData);
+                    }
+
+                    const barCount = this.waveformData.length;
+                    const barWidth = w / barCount;
+                    const isActive = this.isRecording || (this.currentAudio && !this.currentAudio.paused);
+
+                    // Draw bars
+                    for (let i = 0; i < barCount; i++) {
+                        let value = isActive ? this.waveformData[i] : 0;
+                        const barHeight = (value / 255) * h * 0.9;
+
+                        // Gradient color based on height
+                        const gradient = ctx.createLinearGradient(0, h, 0, h - barHeight);
+                        gradient.addColorStop(0, 'rgba(74, 234, 255, 0.3)');
+                        gradient.addColorStop(1, 'rgba(167, 139, 250, 0.8)');
+
+                        ctx.fillStyle = gradient;
+                        ctx.fillRect(
+                            i * barWidth,
+                            h - barHeight,
+                            barWidth - 1,
+                            barHeight
+                        );
+                    }
+
+                    // Center line
+                    ctx.strokeStyle = 'rgba(74, 234, 255, 0.2)';
+                    ctx.lineWidth = 1;
+                    ctx.beginPath();
+                    ctx.moveTo(0, h / 2);
+                    ctx.lineTo(w, h / 2);
+                    ctx.stroke();
+                };
+
+                draw();
+            }
+
+            async startStream() {
+                if (!this.audioCtx) await this.initAudio();
+                if (this.audioCtx.state === 'suspended') await this.audioCtx.resume();
+                if (this.isRecording) return;
+                this.isRecording = true;
+                this.chunks = [];
+                this.setStatus('listening');
+            }
+
+            stopStream() {
+                if (!this.isRecording) return;
+                this.isRecording = false;
+                this.setStatus('processing');
+
+                const len = this.chunks.reduce((a, b) => a + b.length, 0);
+                const buf = new Float32Array(len);
+                let off = 0;
+                for (let c of this.chunks) { buf.set(c, off); off += c.length; }
+
+                const blob = this.encodeWAV(buf);
+                const r = new FileReader();
+                r.onload = () => { if (this.ws) this.ws.send(JSON.stringify({ type: 'audio', data: r.result.split(',')[1] })); };
+                r.readAsDataURL(blob);
+            }
+
+            play(b64) {
+                if (this.currentAudio) this.currentAudio.pause();
+                const bin = atob(b64);
+                const bytes = new Uint8Array(bin.length);
+                for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+                const url = URL.createObjectURL(new Blob([bytes], { type: 'audio/wav' }));
+                this.currentAudio = new Audio(url);
+                this.currentAudio.play();
+                this.setStatus('speaking');
+                this.currentAudio.onended = () => { this.setStatus('idle'); if (this.ws) this.ws.send(JSON.stringify({ type: 'audioComplete' })); };
+            }
+
+            encodeWAV(samples) {
+                const buffer = new ArrayBuffer(44 + samples.length * 2);
+                const view = new DataView(buffer);
+                const ws = (o, s) => { for (let i = 0; i < s.length; i++) view.setUint8(o + i, s.charCodeAt(i)); };
+                ws(0, 'RIFF'); view.setUint32(4, 36 + samples.length * 2, true); ws(8, 'WAVE'); ws(12, 'fmt ');
+                view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true);
+                view.setUint32(24, 16000, true); view.setUint32(28, 32000, true); view.setUint16(32, 2, true);
+                view.setUint16(34, 16, true); ws(36, 'data'); view.setUint32(40, samples.length * 2, true);
+                let offset = 44;
+                for (let i = 0; i < samples.length; i++, offset += 2) {
+                    let s = Math.max(-1, Math.min(1, samples[i]));
+                    view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
+                }
+                return new Blob([buffer], { type: 'audio/wav' });
+            }
+        }
+
+        window.onload = () => new GuinevereSystem();
+    </script>
+</body>
+
+</html>

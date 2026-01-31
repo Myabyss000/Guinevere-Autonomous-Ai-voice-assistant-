@@ -1,0 +1,61 @@
+# ============================================================================
+# IMPORTANT: Install PyTorch FIRST (separately, BEFORE using this file)
+# ============================================================================
+# PyTorch is NOT in this file because it needs special installation:
+#
+# For NVIDIA GPU users (includes CUDA runtime - no separate CUDA install needed):
+#   pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu118
+#
+# For CPU-only users:
+#   pip install torch torchvision torchaudio
+#
+# What this gives you:
+# - torch: Core PyTorch library (~2.8 GB with GPU, ~200 MB CPU-only)
+# - torchvision: Image/video processing utilities
+# - torchaudio: Audio processing utilities
+# - CUDA runtime (GPU version only): Built-in GPU acceleration
+#
+# After installing PyTorch, run: pip install -r requirements.txt
+# ============================================================================
+
+# Core Pipecat Framework
+pipecat-ai>=0.0.40
+
+# Speech-to-Text (STT) - Local Whisper
+faster-whisper>=1.0.0
+pyaudio>=0.2.14
+
+# Large Language Model (LLM) - LM Studio Integration
+openai>=1.0.0
+httpx>=0.25.0
+
+# Audio Processing
+sounddevice>=0.4.6
+numpy>=1.24.0
+scipy>=1.11.0
+
+# System Automation
+pyautogui>=0.9.54
+psutil>=5.9.0
+pyperclip>=1.8.2
+pycaw>=20230407
+comtypes>=1.2.0
+win10toast>=0.9
+
+# GUI
+PyQt5>=5.15.0
+
+# Text-to-Speech (TTS) - Kokoro TTS
+# High-quality 82M parameter neural TTS
+kokoro>=0.1.0
+soundfile>=0.12.0
+
+# Utilities
+python-dotenv>=1.0.0
+colorama>=0.4.6
+
+# Web Scraping (Added for Autonomy)
+requests>=2.31.0
+beautifulsoup4>=4.12.0
+websockets>=10.0
+
